@@ -1,8 +1,5 @@
 # GoKart
 
-🤖 **Made with [AgentiLoop Agent!](https://github.com/AgentiLoop/Agent)**, the autonomous AI agent for your Mac · 🌐 [agentiloop.ai](https://agentiloop.ai) · ▶️ **Play:** [gokart.games](https://gokart.games)
-
-
 Arcade style go kart racer built with **Godot 4** and GDScript. Everything — track, karts, effects — is generated procedurally from code; there are no imported art assets.
 
 ## Screenshots
