@@ -123,6 +123,27 @@ func test_every_course_has_water_and_mirroring_swaps_the_side() -> void:
 	var no_water := TrackData.new(TrackData.DEFAULT_CONTROL, 16.0, {"water": []})
 	runner.check(no_water.water.is_empty() and no_water.has_wall(10, -1) and not no_water.in_water(no_water.points[10] + no_water.right_of(10) * -12.0, 10), "a course without water is fully walled")
 
+func test_water_and_bank_face_up_on_both_sides() -> void:
+	for course in TrackLibrary.count():
+		for mirror in [false, true]:
+			var data := TrackLibrary.make_data(course, mirror)
+			var track := Track.new(data)
+			track._build_water()
+			var water := track.get_node("Water") as MeshInstance3D
+			var vertices: PackedVector3Array = water.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var segments := 0
+			for span in data.water:
+				segments += span.end - span.start + 1
+			runner.check(vertices.size() == segments * 12, "two bank and two water triangles per segment")
+			var wrong := 0
+			for i in range(0, vertices.size(), 3):
+				var ab := vertices[i + 1] - vertices[i]
+				var ac := vertices[i + 2] - vertices[i]
+				if ab.cross(ac).y >= 0.0:  # front faces must be clockwise from above
+					wrong += 1
+			runner.check(wrong == 0, "%d bank/water triangles facing away, course=%d mirror=%s" % [wrong, course, mirror])
+			track.free()
+
 func test_track_node_leaves_gaps_and_draws_water() -> void:
 	var d := TrackData.new()
 	var track = Track.new(d)

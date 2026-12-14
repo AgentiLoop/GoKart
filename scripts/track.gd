@@ -181,8 +181,9 @@ func wall_height_at(i: int) -> float:
 			return JUMP_WALL_HEIGHT
 	return wall_height
 
-func _wall_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
-	for v in [a, b, c, a, c, d]:
+func _wall_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color, reverse := false) -> void:
+	var vertices := [a, d, c, a, c, b] if reverse else [a, b, c, a, c, d]
+	for v in vertices:
 		st.set_color(col)
 		st.set_normal(n)
 		st.add_vertex(v)
@@ -198,6 +199,9 @@ func _build_water() -> void:
 	var far := near + TrackData.WATER_WIDTH
 	var bank := data.width * 0.5
 	for w in data.water:
+		# Left spans reverse the lateral axis. Keep the top clockwise so the
+		# two-sided material doesn't flip the bank and water normals downward.
+		var reverse: bool = w.side < 0
 		for i in range(w.start, w.end + 1):
 			var j := (i + 1) % data.count
 			var ri: Vector3 = data.right_of(i) * w.side
@@ -205,10 +209,10 @@ func _build_water() -> void:
 			var a: Vector3 = data.points[i]
 			var b: Vector3 = data.points[j]
 			# bank
-			_wall_quad(st, a + ri * bank, b + rj * bank, b + rj * near, a + ri * near, Vector3.UP, Color(0.85, 0.75, 0.45))
+			_wall_quad(st, a + ri * bank, b + rj * bank, b + rj * near, a + ri * near, Vector3.UP, Color(0.85, 0.75, 0.45), reverse)
 			# water (lighter near the shore)
 			var shade := 0.75 if i % 2 == 0 else 0.7
-			_wall_quad(st, a + ri * near, b + rj * near, b + rj * far, a + ri * far, Vector3.UP, Color(0.15, 0.45 * shade + 0.1, 0.9 * shade + 0.1))
+			_wall_quad(st, a + ri * near, b + rj * near, b + rj * far, a + ri * far, Vector3.UP, Color(0.15, 0.45 * shade + 0.1, 0.9 * shade + 0.1), reverse)
 	var mi := MeshInstance3D.new()
 	mi.name = "Water"
 	mi.mesh = st.commit()
